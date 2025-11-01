@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Ruta más corta (A → F)</title>
+  <style>
+    body {
+      background-color: #1e1e1e;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      color: #ffffff;
+    }
+
+    .grafo {
+      position: relative;
+      width: 700px;
+      height: 400px;
+      margin: auto;
+      margin-top: 30px;
+      background-color: #2b2b2b;
+      border: 2px solid #444;
+      border-radius: 10px;
+    }
+
+    .nodo {
+      width: 50px;
+      height: 50px;
+      background-color: #3a6ea5;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #ffffff;
+      font-weight: bold;
+      position: absolute;
+      box-shadow: 0 0 10px #000;
+      transition: 0.3s;
+    }
+
+    /* Resalta nodos en ruta */
+    .camino {
+      background-color: #ffcc00 !important;
+      color: #000;
+      box-shadow: 0 0 15px #ffcc00;
+    }
+
+    /* Posiciones de nodos */
+    #A { top: 150px; left: 20px; }
+    #B { top: 20px; left: 200px; }
+    #C { top: 250px; left: 200px; }
+    #D { top: 20px; left: 400px; }
+    #E { top: 250px; left: 400px; }
+    #F { top: 120px; left: 600px; }
+
+    /* Flechas */
+    line {
+      stroke: #bbbbbb;
+      stroke-width: 2;
+      marker-end: url(#arrow);
+      transition: 0.3s;
+    }
+
+    /* Flecha resaltada */
+    .resaltado {
+      stroke: #ffcc00 !important;
+      stroke-width: 4;
+      filter: drop-shadow(0 0 6px #ffcc00);
+    }
+
+    .peso {
+      font-size: 14px;
+      font-weight: bold;
+      fill: #ffffff;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      background-color: #ffcc00;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      color: #000;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #ff9900;
+    }
+
+    #resultado {
+      margin-top: 20px;
+      font-weight: bold;
+      font-size: 18px;
+      color: #ffcc00;
+      text-shadow: 0 0 5px #ffcc00;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Ruta más corta de A a F</h2>
+
+<div class="grafo">
+  <!-- Nodos -->
+  <div class="nodo" id="A">A</div>
+  <div class="nodo" id="B">B</div>
+  <div class="nodo" id="C">C</div>
+  <div class="nodo" id="D">D</div>
+  <div class="nodo" id="E">E</div>
+  <div class="nodo" id="F">F</div>
+
+  <!-- Flechas con SVG -->
+  <svg width="700" height="400" style="position:absolute; top:0; left:0;">
+    <defs>
+      <marker id="arrow" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto">
+        <polygon points="0 0, 6 3, 0 6" fill="white" />
+      </marker>
+    </defs>
+
+    <line id="AB" x1="70" y1="175" x2="200" y2="50" />
+    <text class="peso" x="130" y="100">1</text>
+
+    <line id="AC" x1="70" y1="175" x2="200" y2="275" />
+    <text class="peso" x="140" y="220">2</text>
+
+    <line id="BD" x1="250" y1="50" x2="400" y2="50" />
+    <text class="peso" x="320" y="40">4</text>
+
+    <line id="BE" x1="230" y1="70" x2="400" y2="250" />
+    <text class="peso" x="300" y="160">5</text>
+
+    <line id="CE" x1="250" y1="275" x2="400" y2="275" />
+    <text class="peso" x="320" y="265">3</text>
+
+    <line id="DF" x1="450" y1="50" x2="600" y2="150" />
+    <text class="peso" x="530" y="80">4</text>
+
+    <line id="EF" x1="450" y1="275" x2="600" y2="150" />
+    <text class="peso" x="530" y="220">3</text>
+  </svg>
+</div>
+
+<button onclick="calcularRuta()">Calcular ruta más corta</button>
+
+<div id="resultado"></div>
+
+<script>
+  const grafo = {
+    'A': { 'B': 1, 'C': 2 },
+    'B': { 'D': 4, 'E': 5 },
+    'C': { 'E': 3 },
+    'D': { 'F': 4 },
+    'E': { 'F': 3 },
+    'F': {}
+  };
+
+  function dijkstra(inicio, fin) {
+    let distancias = {};
+    let anteriores = {};
+    let nodos = Object.keys(grafo);
+
+    nodos.forEach(n => {
+      distancias[n] = Infinity;
+      anteriores[n] = null;
+    });
+    distancias[inicio] = 0;
+
+    while (nodos.length) {
+      let nodoActual = nodos.reduce((min, n) => distancias[n] < distancias[min] ? n : min);
+      nodos = nodos.filter(n => n !== nodoActual);
+
+      for (let vecino in grafo[nodoActual]) {
+        let nuevaDist = distancias[nodoActual] + grafo[nodoActual][vecino];
+        if (nuevaDist < distancias[vecino]) {
+          distancias[vecino] = nuevaDist;
+          anteriores[vecino] = nodoActual;
+        }
+      }
+    }
+
+    let camino = [];
+    let actual = fin;
+    while (actual) {
+      camino.unshift(actual);
+      actual = anteriores[actual];
+    }
+    return { camino, costo: distancias[fin] };
+  }
+
+  function calcularRuta() {
+    document.querySelectorAll('line').forEach(l => l.classList.remove('resaltado'));
+    document.querySelectorAll('.nodo').forEach(n => n.classList.remove('camino'));
+
+    const resultado = dijkstra('A', 'F');
+    document.getElementById('resultado').innerText = 
+      "Ruta más corta: " + resultado.camino.join(' → ') + " | Costo: " + resultado.costo;
+
+    for (let i = 0; i < resultado.camino.length - 1; i++) {
+      let a = resultado.camino[i];
+      let b = resultado.camino[i + 1];
+      document.getElementById(a).classList.add('camino');
+      document.getElementById(b).classList.add('camino');
+      document.getElementById(a + b)?.classList.add('resaltado');
+    }
+  }
+</script>
+
+</body>
+</html>
